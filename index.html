@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Штаб СГУ — Портал регистрации участников</title>
+    <!-- Подключение шрифта Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        sgu: {
+                            navy: '#0F294A',
+                            blue: '#1E4E8C',
+                            accent: '#0284C7',
+                            light: '#F0F7FF'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-sky-200 selection:text-sgu-navy flex flex-col min-h-screen">
+
+    <!-- ==================== 1. ШАПКА САЙТА (HEADER) ==================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 md:h-20">
+                <!-- Логотип Штаб СГУ -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-gradient-to-br from-sgu-navy to-sgu-blue flex items-center justify-center text-white font-extrabold text-lg shadow-md group-hover:scale-105 transition-transform">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="block text-lg md:text-xl font-extrabold tracking-tight text-sgu-navy leading-none">Штаб СГУ</span>
+                        <span class="block text-[11px] md:text-xs font-medium text-slate-500 mt-0.5">Студенческий координационный центр</span>
+                    </div>
+                </a>
+
+                <!-- Навигация (Десктоп) -->
+                <nav class="hidden md:flex items-center gap-8">
+                    <a href="#about" class="text-sm font-medium text-slate-600 hover:text-sgu-blue transition-colors">О штабе</a>
+                    <a href="#registration-form" class="text-sm font-medium text-slate-600 hover:text-sgu-blue transition-colors">Анкета участника</a>
+                    <a href="#contacts" class="text-sm font-medium text-slate-600 hover:text-sgu-blue transition-colors">Контакты</a>
+                </nav>
+
+                <!-- Блок аккаунта / Панели управления и мобильное меню -->
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <!-- Кнопка для ГОстя (не авторизован) -->
+                    <button type="button" id="auth-open-btn" onclick="openAuthModal('login')" class="inline-flex items-center gap-2 px-3.5 py-2 md:px-4 md:py-2.5 rounded-xl bg-sgu-navy hover:bg-sgu-blue text-white text-xs md:text-sm font-semibold shadow-sm transition-all cursor-pointer">
+                        <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+                        </svg>
+                        <span>Войти / Регистрация</span>
+                    </button>
+
+                    <!-- Панель для АВТОРИЗОВАННОГО пользователя -->
+                    <div id="user-header-controls" class="hidden items-center gap-2 sm:gap-2.5">
+                        <!-- Кнопка Админ-панели (только для role === 'admin') -->
+                        <button type="button" id="admin-panel-btn" onclick="openCoordinatorModal()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 md:px-3.5 md:py-2 rounded-xl bg-sgu-navy hover:bg-sgu-blue text-white text-xs md:text-sm font-semibold shadow-sm transition-all cursor-pointer">
+                            <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path>
+                            </svg>
+                            <span class="hidden sm:inline">База анкет</span>
+                            <span id="header-badge-count" class="px-1.5 py-0.5 text-[11px] font-bold bg-sky-500 text-white rounded-full">0</span>
+                        </button>
+
+                        <!-- Кнопка Личного кабинета (для всех авторизованных) -->
+                        <button type="button" id="user-cabinet-btn" onclick="openCabinetModal()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs md:text-sm font-semibold transition-all cursor-pointer">
+                            <span id="header-user-avatar" class="w-6 h-6 rounded-full bg-sgu-blue text-white text-xs font-bold flex items-center justify-center">U</span>
+                            <span id="header-user-name" class="hidden sm:inline max-w-[120px] truncate">Кабинет</span>
+                            <span id="header-role-badge" class="hidden lg:inline-block px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-sky-100 text-sgu-navy">Студент</span>
+                        </button>
+
+                        <!-- Кнопка Выхода -->
+                        <button type="button" onclick="logoutUser()" title="Выйти из аккаунта" class="p-2 rounded-xl text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Кнопка мобильного меню -->
+                    <button type="button" id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none" aria-label="Открыть меню">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Выпадающее мобильное меню -->
+            <div id="mobile-menu" class="hidden md:hidden pb-4 pt-2 border-t border-slate-100 space-y-1">
+                <a href="#about" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">О штабе</a>
+                <a href="#registration-form" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Анкета участника</a>
+                <a href="#contacts" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Контакты</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== ОСНОВНОЙ КОНТЕНТ ==================== -->
+    <main class="flex-grow">
+
+        <!-- ==================== 2. ИНФОРМАЦИОННЫЙ БЛОК (HERO SECTION) ==================== -->
+        <section id="about" class="relative overflow-hidden bg-gradient-to-br from-sgu-navy via-sgu-blue to-sky-800 text-white py-14 md:py-20">
+            <div class="absolute inset-0 opacity-10 pointer-events-none">
+                <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-white blur-3xl"></div>
+                <div class="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-sky-300 blur-3xl"></div>
+            </div>
+
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-sky-200 text-xs font-semibold uppercase tracking-wider">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Единая база активистов и волонтеров СГУ
+                        </div>
+                        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+                            Стань частью команды <span class="text-sky-300">Штаба СГУ</span>
+                        </h1>
+                        <p class="text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl">
+                            Мы собираем единую базу данных студентов, сотрудников и волонтеров Саратовского государственного университета для оперативной координации мероприятий, проектной работы и добровольческих инициатив.
+                        </p>
+                        <div class="flex flex-wrap gap-4 pt-2">
+                            <a href="#registration-form" class="inline-flex items-center justify-center px-6 py-3.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-semibold shadow-lg shadow-sky-900/30 transition-all">
+                                Заполнить анкету
+                                <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                                </svg>
+                            </a>
+                            <button type="button" id="hero-secondary-btn" onclick="handleHeroSecondaryAction()" class="inline-flex items-center justify-center px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold transition-all cursor-pointer">
+                                Войти в личный кабинет
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Карточки преимуществ -->
+                    <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+                        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 flex items-start gap-4">
+                            <div class="p-3 rounded-xl bg-sky-400/20 text-sky-300 shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white text-base">Оперативная связь</h3>
+                                <p class="text-xs sm:text-sm text-slate-300 mt-1">Быстрое распределение по задачам факультетов и общеуниверситетским событиям.</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 flex items-start gap-4">
+                            <div class="p-3 rounded-xl bg-emerald-400/20 text-emerald-300 shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white text-base">Личный кабинет и учет</h3>
+                                <p class="text-xs sm:text-sm text-slate-300 mt-1">Отслеживайте статус своей заявки и получайте приглашения по выбранным направлениям.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. ФОРМА СБОРА ДАННЫХ ==================== -->
+        <section id="registration-form" class="py-12 md:py-16 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mx-auto">
+                <!-- Карточка формы -->
+                <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-200/80 overflow-hidden">
+                    <!-- Заголовок карточки -->
+                    <div class="bg-slate-900 text-white px-6 sm:px-10 py-7 border-b border-slate-800">
+                        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Анкета участника Штаба СГУ</h2>
+                        <p class="text-slate-300 text-sm mt-1.5">Поля, отмеченные звездочкой (<span class="text-rose-400 font-bold">*</span>), обязательны для заполнения.</p>
+                    </div>
+
+                    <!-- Экран успешной отправки (скрыт по умолчанию) -->
+                    <div id="success-screen" class="hidden p-8 sm:p-12 text-center space-y-6">
+                        <div class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
+                            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                        <div class="space-y-2">
+                            <h3 class="text-2xl font-extrabold text-slate-900">Анкета успешно принята!</h3>
+                            <p class="text-slate-600 max-w-md mx-auto text-sm sm:text-base">
+                                Спасибо, <span id="success-user-name" class="font-semibold text-sgu-navy"></span>! Ваши данные переданы координаторам Штаба СГУ.
+                            </p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+                            <button type="button" onclick="resetFormToNew()" class="px-6 py-3 rounded-xl bg-sgu-navy hover:bg-sgu-blue text-white font-semibold transition-all cursor-pointer">
+                                Отправить еще одну анкету
+                            </button>
+                            <button type="button" onclick="handlePostSubmitAction()" class="px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold transition-all cursor-pointer">
+                                Мои заявки / Статус
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Баннер привязки анкеты к аккаунту -->
+                    <div id="form-account-banner" class="bg-sky-50 border-b border-sky-100 px-6 sm:px-10 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+                        <div class="flex items-center gap-2 text-sgu-navy">
+                            <span class="text-sky-600 font-bold">ℹ️</span>
+                            <span id="form-account-banner-text">Войдите в аккаунт или зарегистрируйтесь, чтобы отслеживать статус вашей заявки в Личном кабинете.</span>
+                        </div>
+                        <button type="button" id="form-account-banner-btn" onclick="openAuthModal('login')" class="text-sgu-blue hover:text-sgu-navy font-bold underline whitespace-nowrap self-start sm:self-auto cursor-pointer">
+                            Войти / Создать аккаунт
+                        </button>
+                    </div>
+
+                    <!-- Сама форма -->
+                    <form id="sgu-data-form" novalidate class="p-6 sm:p-10 space-y-7">
+
+                        <!-- Блок 1: Личные данные -->
+                        <div class="space-y-5">
+                            <div class="flex items-center gap-2 pb-2 border-b border-slate-100">
+                                <span class="w-7 h-7 rounded-lg bg-sgu-light text-sgu-blue font-bold text-sm flex items-center justify-center">1</span>
+                                <h3 class="text-lg font-bold text-sgu-navy">Личные и учебные данные</h3>
+                            </div>
+
+                            <!-- ФИО -->
+                            <div>
+                                <label for="fullName" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                    Фамилия, Имя, Отчество <span class="text-red-600">*</span>
+                                </label>
+                                <input type="text" id="fullName" name="fullName" placeholder="Иванов Иван Иванович" required
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sgu-accent focus:border-sgu-accent transition-all">
+                                <p id="error-fullName" class="hidden mt-1.5 text-xs font-medium text-red-600">Пожалуйста, введите ваше ФИО полностью (минимум фамилию и имя).</p>
+                            </div>
+
+                            <!-- Факультет и Курс/Группа -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div>
+                                    <label for="faculty" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                        Факультет / Институт <span class="text-red-600">*</span>
+                                    </label>
+                                    <select id="faculty" name="faculty" required
+                                        class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-sgu-accent focus:border-sgu-accent transition-all">
+                                        <option value="" disabled selected>Выберите подразделение...</option>
+                                        <option value="Факультет КНиИТ">Факультет КНиИТ</option>
+                                        <option value="Институт физики">Институт физики</option>
+                                        <option value="Институт истории и международных отношений">Институт истории и международных отношений</option>
+                                        <option value="Институт филологии и журналистики">Институт филологии и журналистики</option>
+                                        <option value="Экономический факультет">Экономический факультет</option>
+                                        <option value="Юридический факультет">Юридический факультет</option>
+                                        <option value="Механико-математический факультет">Механико-математический факультет</option>
+                                        <option value="Биологический факультет">Биологический факультет</option>
+                                        <option value="Географический факультет">Географический факультет</option>
+                                        <option value="Социологический факультет">Социологический факультет</option>
+                                        <option value="Факультет психологии">Факультет психологии</option>
+                                        <option value="Институт химии">Институт химии</option>
+                                        <option value="Управление воспитательной работы СГУ">Управление воспитательной работы СГУ</option>
+                                        <option value="Колледж / Другое подразделение">Колледж / Другое подразделение СГУ</option>
+                                    </select>
+                                    <p id="error-faculty" class="hidden mt-1.5 text-xs font-medium text-red-600">Выберите ваш факультет или институт.</p>
+                                </div>
+
+                                <div>
+                                    <label for="courseGroup" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                        Курс и номер группы <span class="text-slate-400 font-normal">(или должность)</span>
+                                    </label>
+                                    <input type="text" id="courseGroup" name="courseGroup" placeholder="Например: 2 курс, 211 группа"
+                                        class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sgu-accent focus:border-sgu-accent transition-all">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Блок 2: Контакты -->
+                        <div class="space-y-5 pt-2">
+                            <div class="flex items-center gap-2 pb-2 border-b border-slate-100">
+                                <span class="w-7 h-7 rounded-lg bg-sgu-light text-sgu-blue font-bold text-sm flex items-center justify-center">2</span>
+                                <h3 class="text-lg font-bold text-sgu-navy">Контактная информация</h3>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <!-- Телефон -->
+                                <div>
+                                    <label for="phone" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                        Контактный телефон <span class="text-red-600">*</span>
+                                    </label>
+                                    <input type="tel" id="phone" name="phone" placeholder="+7 (999) 123-45-67" required
+                                        class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sgu-accent focus:border-sgu-accent transition-all">
+                                    <p id="error-phone" class="hidden mt-1.5 text-xs font-medium text-red-600">Введите корректный номер телефона (11 цифр).</p>
+                                </div>
+
+                                <!-- Telegram / ВК -->
+                                <div>
+                                    <label for="social" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                        Telegram или ВКонтакте <span class="text-red-600">*</span>
+                                    </label>
+                                    <input type="text" id="social" name="social" placeholder="@username или vk.com/id..." required
+                                        class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sgu-accent focus:border-sgu-accent transition-all">
+                                    <p id="error-social" class="hidden mt-1.5 text-xs font-medium text-red-600">Укажите ник в Telegram или ссылку на страницу ВК.</p>
+                                </div>
+                            </div>
+
+                            <!-- Email -->
+                            <div>
+                                <label for="email" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                    Электронная почта (Email)
+                                </label>
+                                <input type="email" id="email" name="email" placeholder="student@sgu.ru"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sgu-accent focus:border-sgu-accent transition-all">
+                                <p id="error-email" class="hidden mt-1.5 text-xs font-medium text-red-600">Проверьте правильность формата Email.</p>
+                            </div>
+                        </div>
+
+                        <!-- Блок 3: Направления деятельности -->
+                        <div class="space-y-4 pt-2">
+                            <div class="flex items-center gap-2 pb-2 border-b border-slate-100">
+                                <span class="w-7 h-7 rounded-lg bg-sgu-light text-sgu-blue font-bold text-sm flex items-center justify-center">3</span>
+                                <h3 class="text-lg font-bold text-sgu-navy">Направления деятельности <span class="text-red-600">*</span></h3>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-500">Выберите одно или несколько направлений, в которых вы хотите участвовать:</p>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="directions-container">
+                                <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-sgu-accent hover:bg-sgu-light/50 cursor-pointer transition-all">
+                                    <input type="checkbox" name="directions" value="Волонтерство" class="w-4 h-4 text-sgu-blue rounded border-slate-300 focus:ring-sgu-accent">
+                                    <span class="text-sm font-medium text-slate-800">Волонтерство и помощь</span>
+                                </label>
+
+                                <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-sgu-accent hover:bg-sgu-light/50 cursor-pointer transition-all">
+                                    <input type="checkbox" name="directions" value="Организация мероприятий" class="w-4 h-4 text-sgu-blue rounded border-slate-300 focus:ring-sgu-accent">
+                                    <span class="text-sm font-medium text-slate-800">Организация мероприятий</span>
+                                </label>
+
+                                <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-sgu-accent hover:bg-sgu-light/50 cursor-pointer transition-all">
+                                    <input type="checkbox" name="directions" value="Медиа и PR" class="w-4 h-4 text-sgu-blue rounded border-slate-300 focus:ring-sgu-accent">
+                                    <span class="text-sm font-medium text-slate-800">Медиа, дизайн и PR</span>
+                                </label>
+
+                                <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-sgu-accent hover:bg-sgu-light/50 cursor-pointer transition-all">
+                                    <input type="checkbox" name="directions" value="Проектная деятельность" class="w-4 h-4 text-sgu-blue rounded border-slate-300 focus:ring-sgu-accent">
+                                    <span class="text-sm font-medium text-slate-800">Проектная деятельность</span>
+                                </label>
+
+                                <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-sgu-accent hover:bg-sgu-light/50 cursor-pointer transition-all">
+                                    <input type="checkbox" name="directions" value="Спорт и киберспорт" class="w-4 h-4 text-sgu-blue rounded border-slate-300 focus:ring-sgu-accent">
+                                    <span class="text-sm font-medium text-slate-800">Спорт и киберспорт</span>
+                                </label>
+
+                                <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-sgu-accent hover:bg-sgu-light/50 cursor-pointer transition-all">
+                                    <input type="checkbox" name="directions" value="Другое" class="w-4 h-4 text-sgu-blue rounded border-slate-300 focus:ring-sgu-accent">
+                                    <span class="text-sm font-medium text-slate-800">Другое направление</span>
+                                </label>
+                            </div>
+                            <p id="error-directions" class="hidden text-xs font-medium text-red-600">Выберите хотя бы одно направление деятельности.</p>
+                        </div>
+
+                        <!-- Блок 4: Навыки и комментарий -->
+                        <div class="space-y-3 pt-2">
+                            <label for="skills" class="block text-sm font-semibold text-slate-700">
+                                Дополнительная информация, навыки или опыт
+                            </label>
+                            <textarea id="skills" name="skills" rows="3" placeholder="Расскажите о ваших навыках (фото/видео, дизайн, программирование, опыт кураторства) или пожеланиях..."
+                                class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sgu-accent focus:border-sgu-accent transition-all"></textarea>
+                        </div>
+
+                        <!-- Согласие на обработку ПДн -->
+                        <div class="pt-2">
+                            <label class="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
+                                <input type="checkbox" id="consent" name="consent" required class="mt-1 w-4 h-4 text-sgu-blue rounded border-slate-300 focus:ring-sgu-accent">
+                                <span class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                    Я даю согласие на обработку моих персональных данных координаторами <strong>Штаба СГУ</strong> в целях организации студенческой и волонтерской деятельности. <span class="text-red-600 font-bold">*</span>
+                                </span>
+                            </label>
+                            <p id="error-consent" class="hidden mt-1.5 text-xs font-medium text-red-600">Необходимо подтвердить согласие на обработку персональных данных.</p>
+                        </div>
+
+                        <!-- Кнопка отправки -->
+                        <div class="pt-2">
+                            <button type="submit" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-sgu-navy to-sgu-blue hover:from-sgu-blue hover:to-sky-700 text-white font-bold text-base shadow-lg shadow-sgu-navy/25 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                                <span>Отправить анкету в Штаб СГУ</span>
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== 5. ПОДВАЛ (FOOTER) ==================== -->
+    <footer id="contacts" class="bg-slate-900 text-slate-300 py-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-800">
+                <!-- Колонка 1: О Штабе -->
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2.5 text-white font-bold text-lg">
+                        <span class="w-8 h-8 rounded-lg bg-sgu-blue flex items-center justify-center text-sm font-extrabold">СГУ</span>
+                        <span>Штаб СГУ</span>
+                    </div>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Саратовский национальный исследовательский государственный университет имени Н.Г. Чернышевского.
+                    </p>
+                </div>
+
+                <!-- Колонка 2: Контакты -->
+                <div class="space-y-2.5 text-sm">
+                    <h4 class="text-white font-bold uppercase tracking-wider text-xs mb-3">Контактная информация</h4>
+                    <p class="flex items-center gap-2 text-slate-400">
+                        <span class="text-sky-400">📍</span> г. Саратов, ул. Астраханская, 83 (XI корпус СГУ)
+                    </p>
+                    <p class="flex items-center gap-2 text-slate-400">
+                        <span class="text-sky-400">✉️</span> shtab@sgu.ru
+                    </p>
+                    <p class="flex items-center gap-2 text-slate-400">
+                        <span class="text-sky-400">💬</span> Telegram: @shtab_sgu_official
+                    </p>
+                </div>
+
+                <!-- Колонка 3: Инструменты и документы -->
+                <div class="space-y-2.5 text-sm">
+                    <h4 class="text-white font-bold uppercase tracking-wider text-xs mb-3">Управление и документы</h4>
+                    <div>
+                        <button type="button" onclick="openAuthModal('login')" class="text-sky-300 hover:text-white underline transition-colors cursor-pointer">
+                            Вход в личный кабинет / Админ-панель
+                        </button>
+                    </div>
+                    <div>
+                        <button type="button" onclick="openPrivacyModal()" class="text-slate-400 hover:text-white underline transition-colors cursor-pointer">
+                            Политика конфиденциальности и обработки ПДн
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+                <p>© 2026 Штаб СГУ. Все права защищены.</p>
+                <p>Информационная система сбора и координации данных участников.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== МОДАЛЬНОЕ ОКНО: АВТОРИЗАЦИЯ И РЕГИСТРАЦИЯ ==================== -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm" onclick="closeAuthModal()"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+                <!-- Шапка модального окна -->
+                <div class="bg-sgu-navy text-white px-6 py-5 flex justify-between items-center">
+                    <div>
+                        <h3 class="text-lg font-bold">Аккаунт Штаба СГУ</h3>
+                        <p class="text-xs text-sky-200">Личный кабинет участника и вход для координаторов</p>
+                    </div>
+                    <button type="button" onclick="closeAuthModal()" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+
+                <!-- Переключатель Вход / Регистрация -->
+                <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
+                    <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="py-3.5 text-sm font-bold text-sgu-navy border-b-2 border-sgu-navy bg-white transition-all cursor-pointer">
+                        Вход
+                    </button>
+                    <button type="button" id="tab-register-btn" onclick="switchAuthTab('register')" class="py-3.5 text-sm font-semibold text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition-all cursor-pointer">
+                        Регистрация
+                    </button>
+                </div>
+
+                <!-- Форма ВХОДА -->
+                <form id="login-form" class="p-6 space-y-4">
+                    <div>
+                        <label for="login-email" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Email (Логин)</label>
+                        <input type="email" id="login-email" required placeholder="student@sgu.ru"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sgu-accent">
+                    </div>
+                    <div>
+                        <label for="login-password" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Пароль</label>
+                        <input type="password" id="login-password" required placeholder="••••••••"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sgu-accent">
+                    </div>
+                    <p id="login-error" class="hidden text-xs text-red-600 font-semibold"></p>
+
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-sgu-navy hover:bg-sgu-blue text-white font-bold text-sm shadow-md transition-all cursor-pointer">
+                        Войти в систему
+                    </button>
+
+                    <!-- Блок быстрого демо-входа -->
+                    <div class="pt-3 border-t border-slate-100 space-y-2">
+                        <p class="text-[11px] text-slate-400 text-center uppercase font-bold tracking-wider">Быстрый демо-вход для проверки</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="quickDemoLogin('admin@sgu.ru', 'admin123')" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-semibold transition-colors cursor-pointer">
+                                🛡️ Войти как Админ
+                            </button>
+                            <button type="button" onclick="quickDemoLogin('student@sgu.ru', '123456')" class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sgu-navy text-xs font-semibold transition-colors cursor-pointer">
+                                🎓 Войти как Студент
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-slate-400 text-center">Админ: <code class="text-slate-600">admin@sgu.ru</code> / <code class="text-slate-600">admin123</code></p>
+                    </div>
+                </form>
+
+                <!-- Форма РЕГИСТРАЦИИ -->
+                <form id="register-form" class="hidden p-6 space-y-4">
+                    <div>
+                        <label for="reg-name" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">ФИО <span class="text-red-600">*</span></label>
+                        <input type="text" id="reg-name" required placeholder="Петров Алексей Николаевич"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sgu-accent">
+                    </div>
+                    <div>
+                        <label for="reg-faculty" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Факультет / Институт <span class="text-red-600">*</span></label>
+                        <select id="reg-faculty" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sgu-accent">
+                            <option value="" disabled selected>Выберите подразделение...</option>
+                            <option value="Факультет КНиИТ">Факультет КНиИТ</option>
+                            <option value="Институт физики">Институт физики</option>
+                            <option value="Институт истории и международных отношений">Институт истории и международных отношений</option>
+                            <option value="Институт филологии и журналистики">Институт филологии и журналистики</option>
+                            <option value="Экономический факультет">Экономический факультет</option>
+                            <option value="Юридический факультет">Юридический факультет</option>
+                            <option value="Механико-математический факультет">Механико-математический факультет</option>
+                            <option value="Биологический факультет">Биологический факультет</option>
+                            <option value="Географический факультет">Географический факультет</option>
+                            <option value="Социологический факультет">Социологический факультет</option>
+                            <option value="Факультет психологии">Факультет психологии</option>
+                            <option value="Институт химии">Институт химии</option>
+                            <option value="Колледж / Другое подразделение">Колледж / Другое подразделение СГУ</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="reg-email" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Email <span class="text-red-600">*</span></label>
+                        <input type="email" id="reg-email" required placeholder="ivanov@sgu.ru"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sgu-accent">
+                    </div>
+                    <div>
+                        <label for="reg-password" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Пароль (минимум 6 символов) <span class="text-red-600">*</span></label>
+                        <input type="password" id="reg-password" required minlength="6" placeholder="Придумайте пароль"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sgu-accent">
+                    </div>
+                    <p id="register-error" class="hidden text-xs text-red-600 font-semibold"></p>
+
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-sgu-navy hover:bg-sgu-blue text-white font-bold text-sm shadow-md transition-all cursor-pointer">
+                        Создать аккаунт и войти
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== МОДАЛЬНОЕ ОКНО: ЛИЧНЫЙ КАБИНЕТ ПОЛЬЗОВАТЕЛЯ ==================== -->
+    <div id="cabinet-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm" onclick="closeCabinetModal()"></div>
+        <div class="flex min-h-full items-center justify-center p-3 sm:p-6">
+            <div class="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-4">
+                <!-- Шапка кабинета -->
+                <div class="bg-gradient-to-r from-sgu-navy to-sgu-blue text-white px-6 py-5 flex justify-between items-center gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <div id="cabinet-avatar" class="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-xl font-extrabold">
+                            U
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 id="cabinet-user-name" class="text-lg font-bold">Личный кабинет</h3>
+                                <span id="cabinet-user-role" class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-full bg-sky-400/20 text-sky-200 border border-sky-300/30">Участник</span>
+                            </div>
+                            <p id="cabinet-user-meta" class="text-xs text-sky-200 mt-0.5">student@sgu.ru • Факультет</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="closeCabinetModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+
+                <!-- Содержимое кабинета: Мои заявки -->
+                <div class="p-6 space-y-5 max-h-[70vh] overflow-y-auto">
+                    <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-3">
+                        <div>
+                            <h4 class="text-base font-bold text-sgu-navy">Мои поданные анкеты</h4>
+                            <p class="text-xs text-slate-500">Отслеживайте статус рассмотрения ваших заявок координаторами Штаба СГУ</p>
+                        </div>
+                        <button type="button" onclick="closeCabinetModal(); document.getElementById('registration-form').scrollIntoView({behavior:'smooth'});"
+                            class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold transition-colors cursor-pointer">
+                            + Подать новую анкету
+                        </button>
+                    </div>
+
+                    <div id="user-applications-list" class="space-y-3">
+                        <!-- Карточки заявок пользователя рендерятся через JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 4. МОДАЛЬНОЕ ОКНО: ПАНЕЛЬ АДМИНИСТРАТОРА / КООРДИНАТОРА ==================== -->
+    <div id="coordinator-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm transition-opacity" onclick="closeCoordinatorModal()"></div>
+
+        <div class="flex min-h-full items-center justify-center p-2 sm:p-6">
+            <div class="relative w-full max-w-6xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-4">
+                
+                <!-- Шапка модального окна -->
+                <div class="bg-sgu-navy text-white px-6 py-5 flex flex-wrap justify-between items-center gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 rounded-xl bg-sky-500/20 text-sky-300">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-bold" id="modal-title">Панель администратора — Штаб СГУ</h3>
+                            <p class="text-xs text-sky-200">Модерация заявок, управление статусами, учет пользователей и экспорт</p>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="closeCoordinatorModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer" aria-label="Закрыть">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Вкладки Админ-панели (Анкеты / Пользователи) -->
+                <div class="bg-slate-100 px-6 pt-3 border-b border-slate-200 flex gap-2">
+                    <button type="button" id="admin-tab-apps" onclick="switchAdminTab('apps')" class="px-4 py-2.5 rounded-t-xl text-sm font-bold bg-white text-sgu-navy border-t border-x border-slate-200 -mb-px cursor-pointer">
+                        📋 База анкет (<span id="admin-apps-tab-count">0</span>)
+                    </button>
+                    <button type="button" id="admin-tab-users" onclick="switchAdminTab('users')" class="px-4 py-2.5 rounded-t-xl text-sm font-semibold text-slate-600 hover:text-sgu-navy cursor-pointer">
+                        👥 Аккаунты пользователей (<span id="admin-users-tab-count">0</span>)
+                    </button>
+                </div>
+
+                <!-- ВКЛАДКА 1: БАЗА АНКЕТ -->
+                <div id="admin-view-apps">
+                    <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 space-y-3">
+                        <div class="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <input type="text" id="admin-search-input" oninput="renderApplicationsTable()" placeholder="Поиск по ФИО или факультету..."
+                                    class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sgu-accent w-full sm:w-56">
+
+                                <select id="filter-direction" onchange="renderApplicationsTable()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sgu-accent">
+                                    <option value="ALL">Все направления</option>
+                                    <option value="Волонтерство">Волонтерство</option>
+                                    <option value="Организация мероприятий">Организация мероприятий</option>
+                                    <option value="Медиа и PR">Медиа и PR</option>
+                                    <option value="Проектная деятельность">Проектная деятельность</option>
+                                    <option value="Спорт и киберспорт">Спорт и киберспорт</option>
+                                    <option value="Другое">Другое</option>
+                                </select>
+
+                                <select id="filter-status" onchange="renderApplicationsTable()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sgu-accent">
+                                    <option value="ALL">Все статусы</option>
+                                    <option value="pending">На рассмотрении</option>
+                                    <option value="approved">Одобрено</option>
+                                    <option value="rejected">Отклонено</option>
+                                </select>
+
+                                <span id="records-counter" class="text-xs font-semibold text-slate-600 bg-slate-200/70 px-3 py-2 rounded-xl">
+                                    Найдено: 0
+                                </span>
+                            </div>
+
+                            <!-- Кнопки экспорта -->
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="exportToCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                    </svg>
+                                    CSV (Excel)
+                                </button>
+                                <button type="button" onclick="exportToJSON()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sgu-blue hover:bg-sgu-navy text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                    </svg>
+                                    JSON
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Таблица анкет -->
+                    <div class="p-6 max-h-[58vh] overflow-y-auto">
+                        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                            <table class="min-w-full divide-y divide-slate-200 text-sm text-left">
+                                <thead class="bg-slate-100 text-slate-700 text-xs uppercase font-bold">
+                                    <tr>
+                                        <th class="px-4 py-3.5">Дата / Статус</th>
+                                        <th class="px-4 py-3.5">ФИО и Факультет</th>
+                                        <th class="px-4 py-3.5">Контакты</th>
+                                        <th class="px-4 py-3.5">Направления</th>
+                                        <th class="px-4 py-3.5">Навыки / Комментарий</th>
+                                        <th class="px-4 py-3.5 text-right">Модерация</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="applications-table-body" class="divide-y divide-slate-200 bg-white">
+                                    <!-- Строки рендерятся через JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Пустое состояние -->
+                        <div id="empty-table-state" class="hidden text-center py-12 space-y-3">
+                            <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                                </svg>
+                            </div>
+                            <p class="text-slate-600 font-semibold">Анкеты по выбранному критерию не найдены</p>
+                            <p class="text-xs text-slate-400">Измените параметры поиска или сбросьте фильтры.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ВКЛАДКА 2: УПРАВЛЕНИЕ АККАУНТАМИ ПОЛЬЗОВАТЕЛЕЙ -->
+                <div id="admin-view-users" class="hidden p-6 max-h-[65vh] overflow-y-auto">
+                    <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                        <table class="min-w-full divide-y divide-slate-200 text-sm text-left">
+                            <thead class="bg-slate-100 text-slate-700 text-xs uppercase font-bold">
+                                <tr>
+                                    <th class="px-4 py-3.5">Пользователь</th>
+                                    <th class="px-4 py-3.5">Email</th>
+                                    <th class="px-4 py-3.5">Факультет</th>
+                                    <th class="px-4 py-3.5">Роль</th>
+                                    <th class="px-4 py-3.5 text-right">Управление ролью</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body" class="divide-y divide-slate-200 bg-white">
+                                <!-- Список аккаунтов рендерится через JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== МОДАЛЬНОЕ ОКНО: ПОЛИТИКА ПДн ==================== -->
+    <div id="privacy-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm" onclick="closePrivacyModal()"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl p-6 sm:p-8 space-y-4">
+                <h3 class="text-xl font-bold text-sgu-navy">Политика обработки персональных данных</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    Персональные данные, предоставляемые пользователями в анкете «Штаб СГУ» (ФИО, факультет, учебная группа, номер телефона, ссылки на социальные сети и адрес электронной почты), собираются исключительно для формирования кадрового резерва активистов и оперативной связи при проведении мероприятий СГУ.
+                </p>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    Данные не передаются третьим лицам и используются только уполномоченными координаторами Штаба СГУ.
+                </p>
+                <div class="pt-2 flex justify-end">
+                    <button type="button" onclick="closePrivacyModal()" class="px-5 py-2.5 rounded-xl bg-sgu-navy text-white text-sm font-semibold hover:bg-sgu-blue transition-colors cursor-pointer">
+                        Понятно
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Всплывающее уведомление (Toast) -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+        <div class="bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 text-sm font-medium">
+            <span id="toast-icon" class="text-emerald-400">✔</span>
+            <span id="toast-message">Операция выполнена</span>
+        </div>
+    </div>
+
+    <!-- ==================== СКРИПТЫ ПРИЛОЖЕНИЯ ==================== -->
+    <script>
+        // Ключи для хранения данных в localStorage (используются для сессии и автономного резервного режима)
+        const STORAGE_KEY = 'sgu_shtab_applications_v1';
+        const USERS_STORAGE_KEY = 'sgu_shtab_users_v1';
+        const SESSION_STORAGE_KEY = 'sgu_shtab_session_v1';
+        const TOKEN_STORAGE_KEY = 'sgu_shtab_token_v1';
+        const CURRENT_USER_CACHE_KEY = 'sgu_shtab_current_user_v1';
+
+        // Базовый адрес API (совпадает с хостом, на котором запущен server.py)
+        const API_BASE = window.location.protocol.startsWith('http') ? window.location.origin : '';
+        let backendAvailable = false;
+        let cachedApplications = [];
+        let cachedUsers = [];
+
+        // Преднастроенные аккаунты (используются в автономном режиме без сервера)
+        const DEFAULT_USERS = [
+            {
+                id: 'user-admin-1',
+                fullName: 'Администратор Штаба СГУ',
+                email: 'admin@sgu.ru',
+                password: 'admin123',
+                faculty: 'Управление воспитательной работы СГУ',
+                role: 'admin'
+            },
+            {
+                id: 'user-student-1',
+                fullName: 'Козлов Дмитрий Андреевич',
+                email: 'student@sgu.ru',
+                password: '123456',
+                faculty: 'Институт истории и международных отношений',
+                role: 'user'
+            }
+        ];
+
+        // Демонстрационные начальные записи
+        const DEMO_RECORDS = [
+            {
+                id: 'demo-1',
+                userId: null,
+                status: 'approved',
+                createdAt: '04.12.2026, 14:20',
+                fullName: 'Смирнова Алина Сергеевна',
+                faculty: 'Факультет КНиИТ',
+                courseGroup: '2 курс, 241 группа',
+                phone: '+7 (917) 452-18-90',
+                social: '@alina_smirnova',
+                email: 'smirnova.as@sgu.ru',
+                directions: ['Организация мероприятий', 'Медиа и PR'],
+                skills: 'Опыт ведения соцсетей студсовета, базовый монтаж видео и фотосъемка.'
+            },
+            {
+                id: 'demo-2',
+                userId: 'user-student-1',
+                status: 'pending',
+                createdAt: '05.12.2026, 09:45',
+                fullName: 'Козлов Дмитрий Андреевич',
+                faculty: 'Институт истории и международных отношений',
+                courseGroup: '3 курс, 312 группа',
+                phone: '+7 (927) 810-33-12',
+                social: 'vk.com/dmitry_kozlov',
+                email: 'student@sgu.ru',
+                directions: ['Волонтерство', 'Проектная деятельность'],
+                skills: 'Есть волонтерская книжка (120 часов), участвовал в организации Дня первокурсника.'
+            }
+        ];
+
+        function getAuthToken() {
+            return localStorage.getItem(TOKEN_STORAGE_KEY) || '';
+        }
+
+        function setAuthToken(token) {
+            if (token) {
+                localStorage.setItem(TOKEN_STORAGE_KEY, token);
+            } else {
+                localStorage.removeItem(TOKEN_STORAGE_KEY);
+            }
+        }
+
+        async function apiFetch(path, options = {}) {
+            if (!API_BASE) throw new Error('API недоступен в file:// режиме');
+            const headers = { ...(options.headers || {}) };
+            if (options.body && !headers['Content-Type']) {
+                headers['Content-Type'] = 'application/json';
+            }
+            const token = getAuthToken();
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+
+            const resp = await fetch(`${API_BASE}${path}`, { ...options, headers });
+            let data = {};
+            try {
+                data = await resp.json();
+            } catch (_) {
+                data = {};
+            }
+            if (!resp.ok) {
+                const err = new Error(data.detail || `Ошибка запроса (${resp.status})`);
+                err.status = resp.status;
+                throw err;
+            }
+            return data;
+        }
+
+        async function checkBackendHealth() {
+            if (!API_BASE) {
+                backendAvailable = false;
+                return false;
+            }
+            try {
+                const res = await fetch(`${API_BASE}/api/health`, { cache: 'no-store' });
+                backendAvailable = res.ok;
+                return backendAvailable;
+            } catch (_) {
+                backendAvailable = false;
+                return false;
+            }
+        }
+
+        // ==================== УПРАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯМИ И СЕССИЕЙ ====================
+        function getUsers() {
+            if (backendAvailable && cachedUsers.length > 0) {
+                return cachedUsers;
+            }
+            try {
+                const raw = localStorage.getItem(USERS_STORAGE_KEY);
+                if (!raw) {
+                    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(DEFAULT_USERS));
+                    return DEFAULT_USERS;
+                }
+                return JSON.parse(raw);
+            } catch (e) {
+                return DEFAULT_USERS;
+            }
+        }
+
+        function saveUsers(users) {
+            cachedUsers = users;
+            localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+        }
+
+        function getCurrentUser() {
+            try {
+                const rawUser = localStorage.getItem(CURRENT_USER_CACHE_KEY);
+                if (rawUser) {
+                    return JSON.parse(rawUser);
+                }
+                const sessionId = localStorage.getItem(SESSION_STORAGE_KEY);
+                if (!sessionId) return null;
+                return getUsers().find(u => u.id === sessionId) || null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function setCurrentUser(userObj, token = null) {
+            if (userObj) {
+                localStorage.setItem(CURRENT_USER_CACHE_KEY, JSON.stringify(userObj));
+                localStorage.setItem(SESSION_STORAGE_KEY, userObj.id);
+                if (token) setAuthToken(token);
+            } else {
+                localStorage.removeItem(CURRENT_USER_CACHE_KEY);
+                localStorage.removeItem(SESSION_STORAGE_KEY);
+                setAuthToken('');
+            }
+            syncAuthUI();
+        }
+
+        async function restoreSessionFromServer() {
+            const token = getAuthToken();
+            if (!token || !backendAvailable) return;
+            try {
+                const data = await apiFetch('/api/auth/me');
+                if (data && data.user) {
+                    setCurrentUser(data.user, token);
+                }
+            } catch (err) {
+                if (err.status === 401) {
+                    setCurrentUser(null);
+                }
+            }
+        }
+
+        // Синхронизация интерфейса в зависимости от роли пользователя
+        function syncAuthUI() {
+            const user = getCurrentUser();
+            const authOpenBtn = document.getElementById('auth-open-btn');
+            const userControls = document.getElementById('user-header-controls');
+            const adminPanelBtn = document.getElementById('admin-panel-btn');
+            const bannerText = document.getElementById('form-account-banner-text');
+            const bannerBtn = document.getElementById('form-account-banner-btn');
+            const heroSecBtn = document.getElementById('hero-secondary-btn');
+
+            if (user) {
+                authOpenBtn.classList.add('hidden');
+                userControls.classList.remove('hidden');
+                userControls.classList.add('flex');
+
+                const initials = user.fullName.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+                document.getElementById('header-user-avatar').textContent = initials || 'U';
+                document.getElementById('header-user-name').textContent = user.fullName.split(' ')[0];
+
+                const roleBadge = document.getElementById('header-role-badge');
+                if (user.role === 'admin') {
+                    adminPanelBtn.classList.remove('hidden');
+                    roleBadge.textContent = 'Админ';
+                    roleBadge.className = 'hidden lg:inline-block px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-amber-100 text-amber-800';
+                    heroSecBtn.textContent = 'Открыть Панель администратора';
+                } else {
+                    adminPanelBtn.classList.add('hidden');
+                    roleBadge.textContent = 'Участник';
+                    roleBadge.className = 'hidden lg:inline-block px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-sky-100 text-sgu-navy';
+                    heroSecBtn.textContent = 'Мои заявки (Личный кабинет)';
+                }
+
+                const fullNameField = document.getElementById('fullName');
+                const emailField = document.getElementById('email');
+                const facultyField = document.getElementById('faculty');
+                if (!fullNameField.value) fullNameField.value = user.fullName;
+                if (!emailField.value) emailField.value = user.email;
+                if (!facultyField.value && user.faculty) {
+                    const optionExists = Array.from(facultyField.options).some(opt => opt.value === user.faculty);
+                    if (optionExists) facultyField.value = user.faculty;
+                }
+
+                bannerText.innerHTML = `Вы вошли как <strong>${escapeHTML(user.fullName)}</strong>. Отправленная анкета привяжется к вашему кабинету.`;
+                bannerBtn.textContent = 'Открыть мои заявки';
+                bannerBtn.onclick = openCabinetModal;
+            } else {
+                authOpenBtn.classList.remove('hidden');
+                userControls.classList.add('hidden');
+                userControls.classList.remove('flex');
+                adminPanelBtn.classList.add('hidden');
+                heroSecBtn.textContent = 'Войти в личный кабинет';
+
+                bannerText.textContent = 'Войдите в аккаунт или зарегистрируйтесь, чтобы отслеживать статус вашей заявки в Личном кабинете.';
+                bannerBtn.textContent = 'Войти / Создать аккаунт';
+                bannerBtn.onclick = () => openAuthModal('login');
+            }
+            updateHeaderBadge();
+        }
+
+        function handleHeroSecondaryAction() {
+            const user = getCurrentUser();
+            if (!user) {
+                openAuthModal('login');
+            } else if (user.role === 'admin') {
+                openCoordinatorModal();
+            } else {
+                openCabinetModal();
+            }
+        }
+
+        function handlePostSubmitAction() {
+            const user = getCurrentUser();
+            if (!user) {
+                openAuthModal('login');
+            } else if (user.role === 'admin') {
+                openCoordinatorModal();
+            } else {
+                openCabinetModal();
+            }
+        }
+
+        // Модальное окно авторизации
+        function openAuthModal(tab = 'login') {
+            document.getElementById('auth-modal').classList.remove('hidden');
+            switchAuthTab(tab);
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+            document.getElementById('login-error').classList.add('hidden');
+            document.getElementById('register-error').classList.add('hidden');
+        }
+
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('login-form');
+            const regForm = document.getElementById('register-form');
+            const tabLoginBtn = document.getElementById('tab-login-btn');
+            const tabRegBtn = document.getElementById('tab-register-btn');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                tabLoginBtn.className = 'py-3.5 text-sm font-bold text-sgu-navy border-b-2 border-sgu-navy bg-white transition-all cursor-pointer';
+                tabRegBtn.className = 'py-3.5 text-sm font-semibold text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition-all cursor-pointer';
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                tabRegBtn.className = 'py-3.5 text-sm font-bold text-sgu-navy border-b-2 border-sgu-navy bg-white transition-all cursor-pointer';
+                tabLoginBtn.className = 'py-3.5 text-sm font-semibold text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition-all cursor-pointer';
+            }
+        }
+
+        // Обработка входа (с поддержкой серверного API и локального резерва)
+        document.getElementById('login-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+            const errorEl = document.getElementById('login-error');
+
+            await checkBackendHealth();
+            if (backendAvailable) {
+                try {
+                    const data = await apiFetch('/api/auth/login', {
+                        method: 'POST',
+                        body: JSON.stringify({ email, password })
+                    });
+                    errorEl.classList.add('hidden');
+                    setCurrentUser(data.user, data.token);
+                    closeAuthModal();
+                    showToast(`Добро пожаловать, ${data.user.fullName}!`);
+                    return;
+                } catch (err) {
+                    errorEl.textContent = err.message || 'Неверный Email или пароль.';
+                    errorEl.classList.remove('hidden');
+                    return;
+                }
+            }
+
+            const found = getUsers().find(u => u.email.toLowerCase() === email && u.password === password);
+            if (!found) {
+                errorEl.textContent = 'Неверный Email или пароль.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            errorEl.classList.add('hidden');
+            setCurrentUser(found);
+            closeAuthModal();
+            showToast(`Добро пожаловать, ${found.fullName}!`);
+        });
+
+        function quickDemoLogin(email, password) {
+            document.getElementById('login-email').value = email;
+            document.getElementById('login-password').value = password;
+            document.getElementById('login-form').dispatchEvent(new Event('submit'));
+        }
+
+        // Обработка регистрации
+        document.getElementById('register-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const fullName = document.getElementById('reg-name').value.trim();
+            const faculty = document.getElementById('reg-faculty').value;
+            const email = document.getElementById('reg-email').value.trim().toLowerCase();
+            const password = document.getElementById('reg-password').value;
+            const errorEl = document.getElementById('register-error');
+
+            if (fullName.split(/\s+/).length < 2) {
+                errorEl.textContent = 'Введите фамилию и имя полностью.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            await checkBackendHealth();
+            if (backendAvailable) {
+                try {
+                    const data = await apiFetch('/api/auth/register', {
+                        method: 'POST',
+                        body: JSON.stringify({ fullName, faculty, email, password })
+                    });
+                    errorEl.classList.add('hidden');
+                    setCurrentUser(data.user, data.token);
+                    closeAuthModal();
+                    showToast('Регистрация завершена! Вы вошли в личный кабинет.');
+                    return;
+                } catch (err) {
+                    errorEl.textContent = err.message || 'Ошибка регистрации.';
+                    errorEl.classList.remove('hidden');
+                    return;
+                }
+            }
+
+            if (getUsers().some(u => u.email.toLowerCase() === email)) {
+                errorEl.textContent = 'Аккаунт с таким Email уже зарегистрирован.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            const newUser = {
+                id: 'user-' + Date.now(),
+                fullName,
+                faculty,
+                email,
+                password,
+                role: 'user'
+            };
+
+            const users = getUsers();
+            users.push(newUser);
+            saveUsers(users);
+            setCurrentUser(newUser);
+            closeAuthModal();
+            showToast('Регистрация завершена! Вы вошли в личный кабинет.');
+        });
+
+        function logoutUser() {
+            setCurrentUser(null);
+            closeCabinetModal();
+            closeCoordinatorModal();
+            showToast('Вы вышли из аккаунта');
+        }
+
+        // ==================== ЛИЧНЫЙ КАБИНЕТ ПОЛЬЗОВАТЕЛЯ ====================
+        async function openCabinetModal() {
+            const user = getCurrentUser();
+            if (!user) {
+                openAuthModal('login');
+                return;
+            }
+            const initials = user.fullName.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+            document.getElementById('cabinet-avatar').textContent = initials || 'U';
+            document.getElementById('cabinet-user-name').textContent = user.fullName;
+            document.getElementById('cabinet-user-role').textContent = user.role === 'admin' ? 'Администратор' : 'Участник СГУ';
+            document.getElementById('cabinet-user-meta').textContent = `${user.email} • ${user.faculty}`;
+
+            document.getElementById('cabinet-modal').classList.remove('hidden');
+            await renderUserCabinetApplications();
+        }
+
+        function closeCabinetModal() {
+            document.getElementById('cabinet-modal').classList.add('hidden');
+        }
+
+        function getStatusBadgeHTML(status) {
+            if (status === 'approved') {
+                return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">✓ Одобрено</span>';
+            }
+            if (status === 'rejected') {
+                return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800">✕ Отклонено</span>';
+            }
+            return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">⏳ На рассмотрении</span>';
+        }
+
+        async function renderUserCabinetApplications() {
+            const user = getCurrentUser();
+            if (!user) return;
+
+            await checkBackendHealth();
+            let myApps = [];
+
+            if (backendAvailable && getAuthToken()) {
+                try {
+                    const data = await apiFetch('/api/applications/my');
+                    myApps = data.applications || [];
+                } catch (_) {
+                    myApps = [];
+                }
+            } else {
+                myApps = getApplications().filter(app =>
+                    app.userId === user.id || (app.email && app.email.toLowerCase() === user.email.toLowerCase())
+                );
+            }
+
+            const container = document.getElementById('user-applications-list');
+            container.innerHTML = '';
+
+            if (myApps.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 bg-slate-50 rounded-2xl border border-dashed border-slate-300 space-y-2">
+                        <p class="text-slate-700 font-semibold">У вас пока нет отправленных анкет</p>
+                        <p class="text-xs text-slate-500">Заполните анкету участника на главной странице, чтобы вступить в Штаб СГУ.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            myApps.forEach(app => {
+                const status = app.status || 'pending';
+                const card = document.createElement('div');
+                card.className = 'p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row justify-between gap-4';
+                card.innerHTML = `
+                    <div class="space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            ${getStatusBadgeHTML(status)}
+                            <span class="text-xs text-slate-400">Подана: ${escapeHTML(app.createdAt)}</span>
+                        </div>
+                        <div class="font-bold text-slate-900">${escapeHTML(app.faculty)} <span class="font-normal text-slate-500 text-xs">(${escapeHTML(app.courseGroup)})</span></div>
+                        <div class="text-xs text-slate-600"><strong>Направления:</strong> ${escapeHTML(app.directions.join(', '))}</div>
+                        <div class="text-xs text-slate-500"><strong>Контакты:</strong> ${escapeHTML(app.phone)} • ${escapeHTML(app.social)}</div>
+                    </div>
+                    <div class="flex sm:flex-col justify-end items-end gap-2 shrink-0">
+                        ${status === 'pending' ? `
+                            <button type="button" onclick="withdrawMyApplication('${app.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-red-600 bg-white hover:bg-red-50 border border-red-200 transition-colors cursor-pointer">
+                                Отозвать заявку
+                            </button>
+                        ` : '<span class="text-[11px] text-slate-400">Решение принято</span>'}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        async function withdrawMyApplication(appId) {
+            await checkBackendHealth();
+            if (backendAvailable && getAuthToken()) {
+                try {
+                    await apiFetch(`/api/applications/${encodeURIComponent(appId)}/withdraw`, { method: 'DELETE' });
+                    await renderUserCabinetApplications();
+                    showToast('Ваша заявка отозвана');
+                    return;
+                } catch (err) {
+                    showToast(err.message || 'Не удалось отозвать заявку', true);
+                    return;
+                }
+            }
+            const updated = getApplications().filter(a => a.id !== appId);
+            saveApplications(updated);
+            await renderUserCabinetApplications();
+            showToast('Ваша заявка отозвана');
+        }
+
+        // ==================== РАБОТА С БАЗОЙ АНКЕТ ====================
+        function getApplications() {
+            if (backendAvailable) {
+                return cachedApplications;
+            }
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(DEMO_RECORDS));
+                    return DEMO_RECORDS;
+                }
+                return JSON.parse(raw);
+            } catch (e) {
+                console.error('Ошибка чтения localStorage:', e);
+                return [];
+            }
+        }
+
+        function saveApplications(list) {
+            cachedApplications = list;
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+                updateHeaderBadge();
+            } catch (e) {
+                console.error('Ошибка записи в localStorage:', e);
+                showToast('Ошибка сохранения данных в браузере', true);
+            }
+        }
+
+        function updateHeaderBadge() {
+            const count = getApplications().length;
+            const badge = document.getElementById('header-badge-count');
+            if (badge) badge.textContent = count;
+        }
+
+        // Мобильное меню
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+
+        // Автоматическая маска ввода телефона +7 (XXX) XXX-XX-XX
+        const phoneInput = document.getElementById('phone');
+        phoneInput.addEventListener('input', function(e) {
+            let digits = e.target.value.replace(/\D/g, '');
+            if (!digits) {
+                e.target.value = '';
+                return;
+            }
+            if (digits[0] === '8' || digits[0] === '7') {
+                digits = '7' + digits.substring(1);
+            } else {
+                digits = '7' + digits;
+            }
+            digits = digits.substring(0, 11);
+
+            let formatted = '+7';
+            if (digits.length > 1) formatted += ' (' + digits.substring(1, 4);
+            if (digits.length >= 4) formatted += ') ' + digits.substring(4, 7);
+            if (digits.length >= 7) formatted += '-' + digits.substring(7, 9);
+            if (digits.length >= 9) formatted += '-' + digits.substring(9, 11);
+
+            e.target.value = formatted;
+        });
+
+        // Валидация и отправка формы
+        const form = document.getElementById('sgu-data-form');
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            let isValid = true;
+
+            const fullName = document.getElementById('fullName').value.trim();
+            const errFullName = document.getElementById('error-fullName');
+            if (fullName.split(/\s+/).length < 2) {
+                errFullName.classList.remove('hidden');
+                isValid = false;
+            } else {
+                errFullName.classList.add('hidden');
+            }
+
+            const faculty = document.getElementById('faculty').value;
+            const errFaculty = document.getElementById('error-faculty');
+            if (!faculty) {
+                errFaculty.classList.remove('hidden');
+                isValid = false;
+            } else {
+                errFaculty.classList.add('hidden');
+            }
+
+            const phone = document.getElementById('phone').value.trim();
+            const phoneDigits = phone.replace(/\D/g, '');
+            const errPhone = document.getElementById('error-phone');
+            if (phoneDigits.length < 11) {
+                errPhone.classList.remove('hidden');
+                isValid = false;
+            } else {
+                errPhone.classList.add('hidden');
+            }
+
+            const social = document.getElementById('social').value.trim();
+            const errSocial = document.getElementById('error-social');
+            if (social.length < 3) {
+                errSocial.classList.remove('hidden');
+                isValid = false;
+            } else {
+                errSocial.classList.add('hidden');
+            }
+
+            const email = document.getElementById('email').value.trim();
+            const errEmail = document.getElementById('error-email');
+            if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                errEmail.classList.remove('hidden');
+                isValid = false;
+            } else {
+                errEmail.classList.add('hidden');
+            }
+
+            const checkedDirections = Array.from(document.querySelectorAll('input[name="directions"]:checked')).map(cb => cb.value);
+            const errDirections = document.getElementById('error-directions');
+            if (checkedDirections.length === 0) {
+                errDirections.classList.remove('hidden');
+                isValid = false;
+            } else {
+                errDirections.classList.add('hidden');
+            }
+
+            const consent = document.getElementById('consent').checked;
+            const errConsent = document.getElementById('error-consent');
+            if (!consent) {
+                errConsent.classList.remove('hidden');
+                isValid = false;
+            } else {
+                errConsent.classList.add('hidden');
+            }
+
+            if (!isValid) {
+                showToast('Пожалуйста, исправьте ошибки в форме', true);
+                return;
+            }
+
+            const payload = {
+                fullName,
+                faculty,
+                courseGroup: document.getElementById('courseGroup').value.trim() || 'Не указано',
+                phone,
+                social,
+                email,
+                directions: checkedDirections,
+                skills: document.getElementById('skills').value.trim() || '—',
+                consent: true
+            };
+
+            await checkBackendHealth();
+            if (backendAvailable) {
+                try {
+                    await apiFetch('/api/applications', {
+                        method: 'POST',
+                        body: JSON.stringify(payload)
+                    });
+                    document.getElementById('success-user-name').textContent = fullName;
+                    document.getElementById('sgu-data-form').classList.add('hidden');
+                    document.getElementById('success-screen').classList.remove('hidden');
+                    showToast('Анкета сохранена в серверной базе SQLite!');
+                    return;
+                } catch (err) {
+                    showToast(err.message || 'Ошибка отправки анкеты на сервер', true);
+                    return;
+                }
+            }
+
+            const now = new Date();
+            const formattedDate = now.toLocaleDateString('ru-RU') + ', ' + now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            const activeUser = getCurrentUser();
+
+            const newRecord = {
+                id: 'app-' + Date.now(),
+                userId: activeUser ? activeUser.id : null,
+                status: 'pending',
+                createdAt: formattedDate,
+                ...payload,
+                email: email || (activeUser ? activeUser.email : 'Не указан')
+            };
+
+            const currentList = getApplications();
+            currentList.unshift(newRecord);
+            saveApplications(currentList);
+
+            document.getElementById('success-user-name').textContent = fullName;
+            document.getElementById('sgu-data-form').classList.add('hidden');
+            document.getElementById('success-screen').classList.remove('hidden');
+            showToast('Анкета успешно сохранена в локальную базу!');
+        });
+
+        // Сброс формы для отправки еще одной анкеты
+        function resetFormToNew() {
+            document.getElementById('sgu-data-form').reset();
+            syncAuthUI();
+            document.getElementById('success-screen').classList.add('hidden');
+            document.getElementById('sgu-data-form').classList.remove('hidden');
+        }
+
+        // ==================== ПАНЕЛЬ АДМИНИСТРАТОРА / КООРДИНАТОРА ====================
+        async function openCoordinatorModal() {
+            const user = getCurrentUser();
+            if (!user || user.role !== 'admin') {
+                showToast('Доступ разрешен только администраторам Штаба СГУ', true);
+                openAuthModal('login');
+                return;
+            }
+            document.getElementById('coordinator-modal').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            switchAdminTab('apps');
+            await refreshAdminApplications();
+            await refreshAdminUsers();
+        }
+
+        function closeCoordinatorModal() {
+            document.getElementById('coordinator-modal').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        async function switchAdminTab(tab) {
+            const appsView = document.getElementById('admin-view-apps');
+            const usersView = document.getElementById('admin-view-users');
+            const appsTabBtn = document.getElementById('admin-tab-apps');
+            const usersTabBtn = document.getElementById('admin-tab-users');
+
+            if (tab === 'apps') {
+                appsView.classList.remove('hidden');
+                usersView.classList.add('hidden');
+                appsTabBtn.className = 'px-4 py-2.5 rounded-t-xl text-sm font-bold bg-white text-sgu-navy border-t border-x border-slate-200 -mb-px cursor-pointer';
+                usersTabBtn.className = 'px-4 py-2.5 rounded-t-xl text-sm font-semibold text-slate-600 hover:text-sgu-navy cursor-pointer';
+                await refreshAdminApplications();
+            } else {
+                appsView.classList.add('hidden');
+                usersView.classList.remove('hidden');
+                usersTabBtn.className = 'px-4 py-2.5 rounded-t-xl text-sm font-bold bg-white text-sgu-navy border-t border-x border-slate-200 -mb-px cursor-pointer';
+                appsTabBtn.className = 'px-4 py-2.5 rounded-t-xl text-sm font-semibold text-slate-600 hover:text-sgu-navy cursor-pointer';
+                await refreshAdminUsers();
+            }
+        }
+
+        async function refreshAdminApplications() {
+            await checkBackendHealth();
+            if (backendAvailable && getAuthToken()) {
+                try {
+                    const data = await apiFetch('/api/admin/applications');
+                    cachedApplications = data.applications || [];
+                    updateHeaderBadge();
+                } catch (err) {
+                    showToast(err.message || 'Ошибка загрузки заявок с сервера', true);
+                }
+            }
+            renderApplicationsTable();
+        }
+
+        async function refreshAdminUsers() {
+            await checkBackendHealth();
+            if (backendAvailable && getAuthToken()) {
+                try {
+                    const data = await apiFetch('/api/admin/users');
+                    cachedUsers = data.users || [];
+                } catch (err) {
+                    showToast(err.message || 'Ошибка загрузки списка пользователей', true);
+                }
+            }
+            renderUsersTable();
+        }
+
+        // Экранирование HTML для безопасного рендера пользовательского ввода
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // Отрисовка таблицы с учетом поиска и фильтров
+        function renderApplicationsTable() {
+            const allApps = getApplications();
+            document.getElementById('admin-apps-tab-count').textContent = allApps.length;
+
+            const searchQuery = (document.getElementById('admin-search-input')?.value || '').trim().toLowerCase();
+            const filterDir = document.getElementById('filter-direction').value;
+            const filterStatus = document.getElementById('filter-status').value;
+
+            const filteredApps = allApps.filter(app => {
+                const appStatus = app.status || 'pending';
+                const matchesDir = filterDir === 'ALL' || (Array.isArray(app.directions) && app.directions.includes(filterDir));
+                const matchesStatus = filterStatus === 'ALL' || appStatus === filterStatus;
+                const matchesSearch = !searchQuery ||
+                    app.fullName.toLowerCase().includes(searchQuery) ||
+                    app.faculty.toLowerCase().includes(searchQuery);
+                return matchesDir && matchesStatus && matchesSearch;
+            });
+
+            document.getElementById('records-counter').textContent = `Найдено: ${filteredApps.length} из ${allApps.length}`;
+
+            const tbody = document.getElementById('applications-table-body');
+            const emptyState = document.getElementById('empty-table-state');
+            tbody.innerHTML = '';
+
+            if (filteredApps.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            filteredApps.forEach(app => {
+                const status = app.status || 'pending';
+                const badgesHtml = app.directions.map(dir =>
+                    `<span class="inline-block px-2 py-0.5 text-[11px] font-semibold rounded-md bg-sky-100 text-sgu-navy mr-1 mb-1">${escapeHTML(dir)}</span>`
+                ).join('');
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/80 transition-colors align-top';
+                tr.innerHTML = `
+                    <td class="px-4 py-3.5 text-xs whitespace-nowrap space-y-1.5">
+                        <div class="text-slate-500">${escapeHTML(app.createdAt)}</div>
+                        <div>${getStatusBadgeHTML(status)}</div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                        <div class="font-bold text-slate-900">${escapeHTML(app.fullName)}</div>
+                        <div class="text-xs text-sgu-blue font-medium mt-0.5">${escapeHTML(app.faculty)}</div>
+                        <div class="text-xs text-slate-500">${escapeHTML(app.courseGroup)}</div>
+                    </td>
+                    <td class="px-4 py-3.5 text-xs space-y-1 whitespace-nowrap">
+                        <div class="font-semibold text-slate-800">${escapeHTML(app.phone)}</div>
+                        <div class="text-sky-700 font-medium">${escapeHTML(app.social)}</div>
+                        <div class="text-slate-400">${escapeHTML(app.email)}</div>
+                    </td>
+                    <td class="px-4 py-3.5 max-w-[200px]">${badgesHtml}</td>
+                    <td class="px-4 py-3.5 text-xs text-slate-600 max-w-[220px] break-words">${escapeHTML(app.skills)}</td>
+                    <td class="px-4 py-3.5 text-right whitespace-nowrap space-y-1.5">
+                        <div class="flex justify-end gap-1">
+                            <button type="button" onclick="updateApplicationStatus('${app.id}', 'approved')" title="Одобрить заявку"
+                                class="px-2 py-1 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-colors cursor-pointer">
+                                Одобрить
+                            </button>
+                            <button type="button" onclick="updateApplicationStatus('${app.id}', 'rejected')" title="Отклонить заявку"
+                                class="px-2 py-1 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition-colors cursor-pointer">
+                                Отклонить
+                            </button>
+                        </div>
+                        <div>
+                            <button type="button" onclick="deleteApplication('${app.id}')" title="Удалить запись"
+                                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium text-red-600 hover:bg-red-50 transition-colors cursor-pointer">
+                                Удалить
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Изменение статуса заявки администратором
+        async function updateApplicationStatus(id, newStatus) {
+            await checkBackendHealth();
+            if (backendAvailable && getAuthToken()) {
+                try {
+                    await apiFetch(`/api/admin/applications/${encodeURIComponent(id)}/status`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({ status: newStatus })
+                    });
+                    await refreshAdminApplications();
+                    showToast(newStatus === 'approved' ? 'Заявка одобрена' : 'Заявка отклонена');
+                    return;
+                } catch (err) {
+                    showToast(err.message || 'Ошибка обновления статуса', true);
+                    return;
+                }
+            }
+            const apps = getApplications().map(item =>
+                item.id === id ? { ...item, status: newStatus } : item
+            );
+            saveApplications(apps);
+            renderApplicationsTable();
+            showToast(newStatus === 'approved' ? 'Заявка одобрена' : 'Заявка отклонена');
+        }
+
+        // Отрисовка списка аккаунтов пользователей в админке
+        function renderUsersTable() {
+            const users = getUsers();
+            const currentAdmin = getCurrentUser();
+            document.getElementById('admin-users-tab-count').textContent = users.length;
+
+            const tbody = document.getElementById('users-table-body');
+            tbody.innerHTML = '';
+
+            users.forEach(u => {
+                const isSelf = currentAdmin && currentAdmin.id === u.id;
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50';
+                tr.innerHTML = `
+                    <td class="px-4 py-3.5 font-bold text-slate-900">
+                        ${escapeHTML(u.fullName)} ${isSelf ? '<span class="text-xs font-normal text-sky-600">(Вы)</span>' : ''}
+                    </td>
+                    <td class="px-4 py-3.5 text-slate-600 text-xs">${escapeHTML(u.email)}</td>
+                    <td class="px-4 py-3.5 text-slate-600 text-xs">${escapeHTML(u.faculty)}</td>
+                    <td class="px-4 py-3.5">
+                        ${u.role === 'admin'
+                            ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Администратор</span>'
+                            : '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Студент</span>'}
+                    </td>
+                    <td class="px-4 py-3.5 text-right space-x-1 whitespace-nowrap">
+                        ${!isSelf ? `
+                            <button type="button" onclick="toggleUserRole('${u.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sgu-navy border border-sky-200 cursor-pointer">
+                                ${u.role === 'admin' ? 'Сделать студентом' : 'Назначить админом'}
+                            </button>
+                            <button type="button" onclick="deleteUserAccount('${u.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 cursor-pointer">
+                                Удалить
+                            </button>
+                        ` : '<span class="text-xs text-slate-400">Текущий аккаунт</span>'}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function toggleUserRole(userId) {
+            await checkBackendHealth();
+            if (backendAvailable && getAuthToken()) {
+                try {
+                    await apiFetch(`/api/admin/users/${encodeURIComponent(userId)}/role`, { method: 'PATCH' });
+                    await refreshAdminUsers();
+                    showToast('Роль пользователя обновлена');
+                    return;
+                } catch (err) {
+                    showToast(err.message || 'Ошибка смены роли', true);
+                    return;
+                }
+            }
+            const updated = getUsers().map(u => {
+                if (u.id === userId) {
+                    return { ...u, role: u.role === 'admin' ? 'user' : 'admin' };
+                }
+                return u;
+            });
+            saveUsers(updated);
+            renderUsersTable();
+            showToast('Роль пользователя обновлена');
+        }
+
+        async function deleteUserAccount(userId) {
+            await checkBackendHealth();
+            if (backendAvailable && getAuthToken()) {
+                try {
+                    await apiFetch(`/api/admin/users/${encodeURIComponent(userId)}`, { method: 'DELETE' });
+                    await refreshAdminUsers();
+                    showToast('Аккаунт пользователя удален');
+                    return;
+                } catch (err) {
+                    showToast(err.message || 'Ошибка удаления аккаунта', true);
+                    return;
+                }
+            }
+            const updated = getUsers().filter(u => u.id !== userId);
+            saveUsers(updated);
+            renderUsersTable();
+            showToast('Аккаунт пользователя удален');
+        }
+
+        // Удаление записи без использования confirm()
+        async function deleteApplication(id) {
+            await checkBackendHealth();
+            if (backendAvailable && getAuthToken()) {
+                try {
+                    await apiFetch(`/api/admin/applications/${encodeURIComponent(id)}`, { method: 'DELETE' });
+                    await refreshAdminApplications();
+                    showToast('Запись удалена из серверной базы');
+                    return;
+                } catch (err) {
+                    showToast(err.message || 'Ошибка удаления записи', true);
+                    return;
+                }
+            }
+            const updated = getApplications().filter(item => item.id !== id);
+            saveApplications(updated);
+            renderApplicationsTable();
+            showToast('Запись удалена из базы данных');
+        }
+
+        // Экспорт в CSV (с BOM для корректного открытия кириллицы в Excel)
+        function exportToCSV() {
+            const apps = getApplications();
+            if (apps.length === 0) {
+                showToast('Нет данных для экспорта', true);
+                return;
+            }
+
+            const statusLabels = { pending: 'На рассмотрении', approved: 'Одобрено', rejected: 'Отклонено' };
+            const headers = ['ID', 'Статус', 'Дата регистрации', 'ФИО', 'Факультет/Институт', 'Курс/Группа', 'Телефон', 'Telegram/ВК', 'Email', 'Направления', 'Навыки и комментарий'];
+            const rows = apps.map(app => [
+                app.id,
+                statusLabels[app.status || 'pending'],
+                app.createdAt,
+                app.fullName,
+                app.faculty,
+                app.courseGroup,
+                app.phone,
+                app.social,
+                app.email,
+                app.directions.join('; '),
+                app.skills
+            ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(';'));
+
+            const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+            triggerFileDownload(csvContent, `shtab_sgu_database_${getFileDate()}.csv`, 'text/csv;charset=utf-8;');
+            showToast('Файл CSV успешно скачан');
+        }
+
+        // Экспорт в JSON
+        function exportToJSON() {
+            const apps = getApplications();
+            if (apps.length === 0) {
+                showToast('Нет данных для экспорта', true);
+                return;
+            }
+
+            const jsonContent = JSON.stringify(apps, null, 2);
+            triggerFileDownload(jsonContent, `shtab_sgu_database_${getFileDate()}.json`, 'application/json');
+            showToast('Файл JSON успешно скачан');
+        }
+
+        function triggerFileDownload(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function getFileDate() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        // Модальное окно политики конфиденциальности
+        function openPrivacyModal() {
+            document.getElementById('privacy-modal').classList.remove('hidden');
+        }
+        function closePrivacyModal() {
+            document.getElementById('privacy-modal').classList.add('hidden');
+        }
+
+        // Всплывающие уведомления
+        let toastTimeout;
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast-notification');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.textContent = message;
+            iconEl.textContent = isError ? '⚠️' : '✔';
+            iconEl.className = isError ? 'text-amber-400' : 'text-emerald-400';
+
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3500);
+        }
+
+        // Инициализация при загрузке страницы
+        window.addEventListener('DOMContentLoaded', async () => {
+            await checkBackendHealth();
+            await restoreSessionFromServer();
+            getUsers();
+            syncAuthUI();
+        });
+    </script>
+</body>
+</html>
